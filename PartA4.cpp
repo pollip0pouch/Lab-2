@@ -122,6 +122,7 @@ int main(int argc, char *argv[]){
             if (!(ousb_pwm_duty(pwm_channel, value))){
                 return 1;
             }
+            cout << "PWM1 set to 45Hz " << value << "%" << " duty value" << endl;
             break;
         }
         case 'A':{
