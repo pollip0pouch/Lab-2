@@ -20,6 +20,7 @@ string ousb_cmd(string cmd, bool &ok){
     if (fpipe == NULL){
         ok = false;
         cerr << "Error with pipe!" << endl;
+        _pclose(fpipe);
         return "";
     }
 
@@ -31,6 +32,7 @@ string ousb_cmd(string cmd, bool &ok){
         if (last.find("Fatal") != string::npos){
             ok = false;
             cerr << "Fatal Exception encountered: " << last << endl;
+            _pclose(fpipe);
             return "";
         }
     }

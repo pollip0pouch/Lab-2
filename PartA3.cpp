@@ -20,6 +20,7 @@ string ousb_cmd(string cmd, bool &ok){
     if (fpipe == NULL){
         ok = false;
         cerr << "Error with pipe!" << endl;
+        _pclose(fpipe);
         return "";
     }
 
@@ -31,12 +32,42 @@ string ousb_cmd(string cmd, bool &ok){
         if (last.find("Fatal") != string::npos){
             ok = false;
             cerr << "Fatal Exception encountered: " << last << endl;
+            _pclose(fpipe);
             return "";
         }
     }
 
     _pclose(fpipe);
     return last;
+}
+
+bool invalid(const string& s){
+    if (s.empty()) return true;
+    for (char c : s) {
+        if (c >= '0' && c <= '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
+int ousb_read_adc(int port){
+    //constructs command from function arguments
+    if (port < 0 || port > 7){
+        cerr << "ADC port must be 0-7" << endl;
+        return -1;
+    }
+
+    string cmd = exec_name
+        + " -r adc " + to_string(port);
+
+    bool ok;
+    string last_line = ousb_cmd(cmd, ok);
+    if (!ok || invalid(last_line)) {
+        cerr << "Cannot read adc value at port " << port << endl;
+        return -1;
+    }
+    return atoi(last_line.c_str());
 }
 
 bool ousb_pwm_freq(int pin, int value){
@@ -66,20 +97,19 @@ int main(int argc, char *argv[]){
     }
     
     stringstream ss(argv[1]);
-    int value;
-    if (!(ss >> value)){
+    int adc_port;
+    if (!(ss >> adc_port)){
         cerr << "Invalid number" << endl;
         return 1;
     }
     
-    int pwm_channel = 1;
-    //Set PWM1 frequency to 45Hz
-    ousb_pwm_freq(pwm_channel, 45);
-    //Set PWM1 duty cycle to input value = argv[1]%
-    if (!(ousb_pwm_duty(pwm_channel, value))){
+    //Read from adc port <value> and print out the result
+    int res = ousb_read_adc(adc_port);
+    if (res == -1){
+        cerr << "ADC read failed." << endl;
         return 1;
+    } else {
+        cout << "Read result from adc port " << adc_port << " : " << res << endl;
     }
-    
-    cout << "PWM1 set to 45Hz " << value << "%" << " duty value" << endl;
     return 0;
 }

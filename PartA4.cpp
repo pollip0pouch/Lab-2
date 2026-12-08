@@ -1,0 +1,141 @@
+#include <iostream>
+#include <cstdlib>
+#include <time.h>
+#include <math.h>
+#include <errno.h>   
+#include <string>
+#include <sstream>
+#include <fstream>
+#include <windows.h>
+
+using namespace std;
+
+//will be changed when not using sim
+const string exec_name = "ousbMotorSim";
+
+string ousb_cmd(string cmd, bool &ok){
+    ok = true;
+    FILE *fpipe = _popen(cmd.c_str(), "r");
+    
+    if (fpipe == NULL){
+        ok = false;
+        cerr << "Error with pipe!" << endl;
+        return "";
+    }
+
+    char line[256] = "";
+    string last = "";
+    while (fgets(line, sizeof(line), fpipe)){
+        last = line;
+        //if there is an error the board prints "Fatal Exception"
+        if (last.find("Fatal") != string::npos){
+            ok = false;
+            cerr << "Fatal Exception encountered: " << last << endl;
+            _pclose(fpipe);
+            return "";
+        }
+    }
+
+    _pclose(fpipe);
+    return last;
+}
+
+bool invalid(const string& s){
+    if (s.empty()) return true;
+    for (char c : s) {
+        if (c >= '0' && c <= '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
+int ousb_read_adc(int port){
+    //constructs command from function arguments
+    if (port < 0 || port > 7){
+        cerr << "ADC port must be 0-7" << endl;
+        return -1;
+    }
+
+    string cmd = exec_name
+        + " -r adc " + to_string(port);
+
+    bool ok;
+    string last_line = ousb_cmd(cmd, ok);
+    if (!ok || invalid(last_line)) {
+        cerr << "Cannot read adc value at port " << port << endl;
+        return -1;
+    }
+    return atoi(last_line.c_str());
+}
+
+bool ousb_pwm_freq(int pin, int value){
+    string cmd = exec_name
+        + " pwm-freq " + to_string(pin) + " " + to_string(value);
+    bool ok;
+    ousb_cmd(cmd, ok);
+    return ok;
+}
+
+bool ousb_pwm_duty(int pin, int value){
+    if (value < 0 || value > 100){
+        cerr << "Invalid duty percentage value!" << endl;
+        return false;
+    }
+    string cmd = exec_name
+        + " pwm " + to_string(pin) + " " + to_string(value);
+    bool ok;
+    ousb_cmd(cmd, ok);
+    return ok;
+}
+
+int main(int argc, char *argv[]){
+    if (argc != 3){
+        cerr << "Usage: \n" 
+        << "To set PWM1 duty cycle: " << argv[0] << " P [duty%]\n" 
+        << "To read from ADC port: " << argv[0] << " A [port]" << endl;
+        return 1;
+    }
+    
+    stringstream ss1(argv[1]);
+    stringstream ss2(argv[2]);
+
+    char param;
+    int value;
+    string PA = "PA";
+
+    if (!(ss1 >> param) || (PA.find(param) == string::npos)){
+        cerr << "Invalid parameter" << endl;
+        return 1;
+    }
+    if (!(ss2 >> value)){
+        cerr << "Invalid number" << endl;
+        return 1;
+    }
+    
+    switch(param){
+        case 'P':{
+            int pwm_channel = 1;
+            //Set PWM1 frequency to 45Hz
+            ousb_pwm_freq(pwm_channel, 45);
+            //Set PWM1 duty cycle to input value = argv[1]%
+            if (!(ousb_pwm_duty(pwm_channel, value))){
+                return 1;
+            }
+            break;
+        }
+        case 'A':{
+            int res = ousb_read_adc(value);
+            if (res == -1){
+                cerr << "ADC read failed." << endl;
+                return 1;
+            } else {
+                cout << "Read result from adc port " << value << " : " << res << endl;
+            }
+            break;
+        }
+    }
+
+    
+    return 0;
+}
