@@ -49,6 +49,7 @@ bool ousb_pwm_freq(int pin, int value){
 
 bool ousb_pwm_duty(int pin, int value){
     if (value < 0 || value > 100){
+        cerr << "Invalid duty percentage value!" << endl;
         return false;
     }
     string cmd = exec_name
@@ -64,6 +65,21 @@ int main(int argc, char *argv[]){
         return 1;
     }
     
-
+    stringstream ss(argv[1]);
+    int value;
+    if (!(ss >> value)){
+        cerr << "Invalid number" << endl;
+        return 1;
+    }
+    
+    int pwm_channel = 1;
+    //Set PWM1 frequency to 45Hz
+    ousb_pwm_freq(pwm_channel, 45);
+    //Set PWM1 duty cycle to input value = argv[1]%
+    if (!(ousb_pwm_duty(pwm_channel, value))){
+        return 1;
+    }
+    
+    cout << "PWM1 set to 45Hz " << value << "%" << " duty value" << endl;
     return 0;
 }
