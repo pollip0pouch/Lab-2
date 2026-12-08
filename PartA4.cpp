@@ -118,17 +118,20 @@ int main(int argc, char *argv[]){
             int pwm_channel = 1;
             //Set PWM1 frequency to 45Hz
             ousb_pwm_freq(pwm_channel, 45);
-            //Set PWM1 duty cycle to input value = argv[1]%
+            //Set PWM1 duty cycle to input value
             if (!(ousb_pwm_duty(pwm_channel, value))){
                 return 1;
             }
             break;
         }
         case 'A':{
+            //Read from adc port <value>
             int res = ousb_read_adc(value);
+            //It will cerr here on top of the cerr in the ousb_read_adc(value) function
             if (res == -1){
                 cerr << "ADC read failed." << endl;
                 return 1;
+            //print out result nicely
             } else {
                 cout << "Read result from adc port " << value << " : " << res << endl;
             }
