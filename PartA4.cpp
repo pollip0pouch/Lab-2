@@ -100,15 +100,15 @@ int main(int argc, char *argv[]){
     stringstream ss1(argv[1]);
     stringstream ss2(argv[2]);
 
-    char param;
     int value;
-    string PA = "PA";
-
-    if (!(ss1 >> param) || (PA.find(param) == string::npos)){
+    char param = argv[1][0];
+    string valid = "PA";
+    //IF argv[1] has length 1  OR parameter character not in "PA"
+    if (strlen(argv[1]) != 1 || (valid.find(param) == string::npos)){
         cerr << "Invalid parameter" << endl;
         return 1;
     }
-    if (!(ss2 >> value)){
+    if (!(ss2 >> value)){ 
         cerr << "Invalid number" << endl;
         return 1;
     }
