@@ -11,7 +11,7 @@
 using namespace std;
 
 //will be changed when not using sim
-const string exec_name = "ousbMotorSim";
+const string exec_name = "ousb";
 
 string ousb_cmd(string cmd, bool &ok){
     ok = true;
@@ -91,6 +91,11 @@ bool ousb_set_duty(int pin, int value){
 
 bool ADC0_set_loop(int target, int &duty, int freq = 46){
     //ADC0 corresponds to PWM1
+    if (target < 0 || target > 1023){
+        cerr << "Target ADC0 value out of range" << endl;
+        return false;
+    }
+
     const int adc = 0, pwm = 1;
     duty = 50;
 
@@ -125,7 +130,8 @@ int main(int argc, char *argv[]){
     if (argc != 3){
         cerr << "Usage: \n" 
         << "To set PWM1 duty cycle: " << argv[0] << " P [duty%]\n" 
-        << "To read from ADC port: " << argv[0] << " A [port]" << endl;
+        << "To read from ADC port: " << argv[0] << " A [port]\n" 
+        << "To attempt to ADC0 to a target value: " << argv[0] << " L [value]" << endl;
         return 1;
     }
     
