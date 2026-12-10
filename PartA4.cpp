@@ -69,7 +69,7 @@ int ousb_read_adc(int port){
     return atoi(last_line.c_str());
 }
 
-bool ousb_pwm_freq(int pin, int value){
+bool ousb_set_freq(int pin, int value){
     string cmd = exec_name
         + " pwm-freq " + to_string(pin) + " " + to_string(value);
     bool ok;
@@ -77,7 +77,7 @@ bool ousb_pwm_freq(int pin, int value){
     return ok;
 }
 
-bool ousb_pwm_duty(int pin, int value){
+bool ousb_set_duty(int pin, int value){
     if (value < 0 || value > 100){
         cerr << "Invalid duty percentage value!" << endl;
         return false;
@@ -101,10 +101,10 @@ int main(int argc, char *argv[]){
     stringstream ss2(argv[2]);
 
     int value;
-    char param = argv[1][0];
+    char mode = argv[1][0];
     string valid = "PA";
-    //IF argv[1] has length 1  OR parameter character not in "PA"
-    if (strlen(argv[1]) != 1 || (valid.find(param) == string::npos)){
+    //IF argv[1] has length 1  OR mode character not in "PA"
+    if (strlen(argv[1]) != 1 || (valid.find(mode) == string::npos)){
         cerr << "Invalid parameter" << endl;
         return 1;
     }
@@ -113,13 +113,13 @@ int main(int argc, char *argv[]){
         return 1;
     }
     
-    switch(param){
+    switch(mode){
         case 'P':{
             int pwm_channel = 1;
             //Set PWM1 frequency to 45Hz
-            ousb_pwm_freq(pwm_channel, 45);
+            ousb_set_freq(pwm_channel, 45);
             //Set PWM1 duty cycle to input value
-            if (!(ousb_pwm_duty(pwm_channel, value))){
+            if (!ousb_set_duty(pwm_channel, value)){
                 return 1;
             }
             cout << "PWM1 set to 45Hz " << value << "%" << " duty value" << endl;

@@ -70,7 +70,7 @@ int ousb_read_adc(int port){
     return atoi(last_line.c_str());
 }
 
-bool ousb_pwm_freq(int pin, int value){
+bool ousb_set_freq(int pin, int value){
     string cmd = exec_name
         + " pwm-freq " + to_string(pin) + " " + to_string(value);
     bool ok;
@@ -78,7 +78,7 @@ bool ousb_pwm_freq(int pin, int value){
     return ok;
 }
 
-bool ousb_pwm_duty(int pin, int value){
+bool ousb_set_duty(int pin, int value){
     if (value < 0 || value > 100){
         cerr << "Invalid duty percentage value!" << endl;
         return false;
