@@ -66,6 +66,12 @@ int ousb_read_adc(int port){
         cerr << "Cannot read adc value at port " << port << endl;
         return -1;
     }
+
+    int res = atoi(last_line.c_str());
+    if (res < 0 || res > 1023){
+        cerr << "ADC read value invalid: " << res << endl;
+        return -1;
+    }
     return atoi(last_line.c_str());
 }
 
